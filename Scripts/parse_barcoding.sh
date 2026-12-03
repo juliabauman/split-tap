@@ -1,0 +1,18 @@
+#!/bin/bash
+
+#SBATCH --partition=larsms
+#SBATCH --mem=30G
+
+R1=$1
+R2=$2
+OUTPUT_DIR=$3
+GENOME_DIR=$4   # config genome_dir (split-pipe requires one even in --mode pre)
+
+# genome_dir is a placeholder: alignment is done on all files together later
+split-pipe \
+    --mode pre \
+    --chemistry v1 \
+    --genome_dir "$GENOME_DIR" \
+    --fq1 $R1 \
+    --fq2 $R2 \
+    --output_dir $OUTPUT_DIR
