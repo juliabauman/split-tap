@@ -1,4 +1,4 @@
-# Perturb-seq Analysis Pipeline
+# SPLiT-TAP-seq Analysis Pipeline
 
 A Snakemake pipeline for processing SPLiT-TAP-seq data with support for both single and paired guide modes.
 
