@@ -6,9 +6,9 @@ A Snakemake pipeline for processing SPLiT-TAP-seq data with support for both sin
 
 This pipeline processes SPLiT-TAP-seq data from raw FASTQ files through to cDNA and gRNA UMI counts per cell, supporting:
 - **Single guide mode**: CROP-seq-opti guide expression vector
-- **Paired guide mode**: CROP-seq-multi guide expression vector
+- **Paired guide mode**: CROP-seq-multi guide expression vector with tRNAs Pro, Ala, Gln
 
-The pipeline handles both cDNA (for gene expression) and CROP (for guide assignment) data in parallel.
+The pipeline handles both cDNA (gene expression) and CROP (for gRNA (pair) assignment) data in parallel.
 
 ## Directory Structure
 
@@ -86,13 +86,14 @@ Edit the main configuration file to specify:
 Format:
 ```csv
 well,sample_name,i7_index
-A1,SPRITE_PCR_P7_1,AAGTAGAG
-A3,SPRITE_PCR_P7_3,TGTTCCGA
+A1,PCR_P7_1,AAGTAGAG
+A2,PCR_P7_2,TGTTCCGA
 ```
 
 #### Guide Library Files
 
 **For paired mode** - `all_spacer_pairs_rc.csv`:
+Spacer 2 is in the R2 read, so give its reverse complement seq
 ```csv
 Guide1-Guide2_Name,Seq1,Seq2,Seq2_rc,Seq1-Seq2_rc
 enh1_guide1-enh2_guide1,GGGCAACTGCTTATCTAACAT,GCCAAACCACAGGCTCCCTCA,TGAGGGAGCCTGTGGTTTGGC,GGGCAACTGCTTATCTAACATTGAGGGAGCCTGTGGTTTGGC
@@ -106,7 +107,7 @@ promoter_targeting,chr7,107044723,107044742,GENE1_guide1,0,+,ACACGGAGCAGACGCGCGC
 
 ## Running the Pipeline
 
-**Important:** Always activate the conda environment first:
+Activate the conda environment first:
 ```bash
 conda activate split-tap
 ```
@@ -121,45 +122,33 @@ snakemake -n
 snakemake --cores 8
 ```
 
-### SLURM Cluster Execution
-```bash
-snakemake --cluster "sbatch --partition=larsms --cpus-per-task={threads} --mem={resources.mem_mb}M --time=12:00:00" \
-          --jobs 20 \
-          --cores 100
-```
-
-### With Snakemake Profile (Recommended)
-Create a profile for your cluster and run:
-```bash
-snakemake --profile slurm --jobs 20
-```
 
 ## Pipeline Workflow
 
 ### Common Steps (Both Modes)
-1. **cDNA Processing**:
-   - Parse barcoding (split-pipe)
+1. **cDNA/Gene counts Processing**:
+   - Parse cell barcoding (split-pipe)
    - Cutadapt adapter/polyA trimming
    - Add i7 index to cell barcodes
    - STAR alignment
-   - Add CB/UB tags
+   - Add cell barcode/UMI tags
    - featureCounts
-   - UMI counting with umi_tools
+   - UMI dedup & counting with umi_tools
 
 ### Paired Guide Mode
 2. **CROP Processing**:
    - Extract spacer from R2 to R1 header
-   - Parse barcoding
+   - Parse cell barcoding
    - Add i7 index
    - Extract first spacer to header
    - Extract second spacer to header
    - Combine all wells
-   - Extract guide information to table (`CROP_read_counts.txt`)
+   - Extract guide information
    - Guide pair assignment (`assign_guide_pairs.py`):
      - Correct each spacer to the library (unique match within 1 substitution or 1-base indel)
-     - Assign pair names; drop pairs not in `spacer_pairs_csv`
+     - Assign pair names
      - Collapse UMIs within cell + pair (Hamming distance 1)
-     - Chimera correction (theseus, read-weighted TPT)
+     - Chimera correction (theseus, read-based TPT)
      - Count UMIs per cell + pair
    - Assign tRNA per cell
 
@@ -168,23 +157,22 @@ snakemake --profile slurm --jobs 20
    - Parse barcoding
    - Add i7 index
    - Combine all wells
-   - Extract spacers and assign them to the library (exact or unique match within 1 substitution/1-base indel); unassigned reads dropped (`guides.txt`)
+   - Extract spacers and assign them to the library (exact or unique match within 1 substitution/1-base indel)
    - Collapse UMIs within cell + guide
-   - Chimera correction (theseus, read-weighted TPT)
+   - Chimera correction (theseus, read-based TPT)
    - Count guides
 
 ## Output Files
 
 ### Final Outputs (Data/)
 - `combined_cDNA_counts.tsv` - Combined gene expression counts across all wells
-- `guide_cDNA_counts.tsv` - Guide + gene counts in one long table
+- `guide_cDNA_counts.tsv` - gRNA + gene counts in one long table
 - `plots/cell_knee_plot.pdf`, `cell_umi_summary.tsv` - Knee plot and per-cell UMI totals
-- `tpt_histogram.tsv` - Theseus TPT distribution
 - **Paired mode**:
-  - `guide_counts.txt` - Guide pair counts per cell (cell, Guide1-Guide2_Name, UMI_Count)
+  - `guide_counts.txt` - gRNA pair counts per cell
   - `tRNA_assignments.txt` - Dominant tRNA per cell
 - **Single mode**:
-  - `guide_counts.txt` - Single guide counts per cell
+  - `guide_counts.txt` - Single gRNA counts per cell
 
 ### Intermediate Files
 All CROP intermediates are temporary. Kept cDNA intermediates:
@@ -216,9 +204,3 @@ Increase memory in `config.yaml`:
 
 ### Thread Allocation
 Adjust thread counts in `config.yaml` based on available resources
-
-## Notes
-
-- The pipeline uses temporary files extensively to save disk space
-- cDNA cutadapt trimming is always enabled (removes adapters and polyA tails)
-- All required software is included in the `environment.yml` conda environment
