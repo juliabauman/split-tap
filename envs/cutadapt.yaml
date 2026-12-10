@@ -1,0 +1,9 @@
+# cutadapt 1.18 (the version the screens were processed with) needs Python <= 3.6,
+# so it gets its own environment. Used by rule cdna_cutadapt_trim via --use-conda.
+name: split-tap-cutadapt
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.6
+  - cutadapt=1.18

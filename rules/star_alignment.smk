@@ -19,8 +19,6 @@ rule star_align:
         mem_mb = lambda wildcards, attempt: int(config["resources"]["star_mem"].replace("G", "000")) * attempt
     shell:
         """
-        ml biology
-        ml star/2.7.10b
         mkdir -p {params.outdir}
 
         STAR --runThreadN {threads} \
@@ -49,10 +47,6 @@ rule add_tags:
         bai = f"{OUTPUT_DIR}/star_outputs/{{well}}/Aligned.sortedByCoord.out.bam.bai"
     shell:
         """
-        ml biology
-        ml samtools
-        ml python/3.6
-        ml py-pysam
         samtools index {input}
         python3 {SCRIPTS_DIR}/add_tags.py {input} {output.bam}
         """
@@ -78,8 +72,6 @@ rule featurecounts_and_count:
     shell:
         """
         mkdir -p {params.outdir}
-        ml biology
-        ml samtools
 
         # Run featureCounts
         featureCounts -a {params.gtf} \

@@ -36,8 +36,6 @@ rule cdna_parse_barcoding:
     threads: config["threads"]["parse"]
     shell:
         """
-        ml biology
-        ml samtools
         split-pipe \
             --mode pre \
             --chemistry v1 \
@@ -55,11 +53,10 @@ rule cdna_cutadapt_trim:
     output:
         temp(f"{OUTPUT_DIR}/barcoded_fastqs/{{well}}/cDNA_barcode_head_trimmed.fastq.gz")
     threads: config["threads"]["cutadapt"]
+    conda:
+        "../envs/cutadapt.yaml"
     shell:
         """
-        ml biology
-        ml py-cutadapt/1.18_py36
-        ml python/3.6
         cutadapt -j {threads} \
             -a "AGATCGGAAGAGC" \
             -a "A{{10}}" \
@@ -81,5 +78,5 @@ rule cdna_add_index:
     threads: config["threads"]["pigz"]
     shell:
         """
-        bash {SCRIPTS_DIR}/combine_cell_bcs.sh {input} {output} {params.i7_index}
+        bash {SCRIPTS_DIR}/combine_cell_bcs.sh {input} {output} {params.i7_index} {threads}
         """

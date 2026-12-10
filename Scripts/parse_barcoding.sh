@@ -1,7 +1,6 @@
 #!/bin/bash
-
-#SBATCH --partition=larsms
-#SBATCH --mem=30G
+# split-pipe barcode parsing (pre mode only).
+# Usage: parse_barcoding.sh <R1.fastq.gz> <R2.fastq.gz> <output_dir> <genome_dir>
 
 R1=$1
 R2=$2

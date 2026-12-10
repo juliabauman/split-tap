@@ -24,7 +24,6 @@ if GUIDE_MODE == "paired":
             r2 = temp(f"{OUTPUT_DIR}/fastq_files/{{well}}/CROP_R2_spacerAdded.fq.gz")
         shell:
             """
-            ml python/3.6
             python3 {SCRIPTS_DIR}/spacer_to_R1header.py {input.r1} {input.r2} {output.r1} {output.r2}
             """
 
@@ -62,8 +61,6 @@ if GUIDE_MODE == "paired":
         threads: config["threads"]["parse"]
         shell:
             """
-            ml biology
-            ml star
             bash {SCRIPTS_DIR}/parse_barcoding.sh {input.r1} {input.r2} {params.output_dir}/barcoded_fastqs {params.genome_dir}
             mv {params.output_dir}/barcoded_fastqs/process/barcode_head.fastq.gz {output}
             """
@@ -79,7 +76,7 @@ if GUIDE_MODE == "paired":
         threads: config["threads"]["pigz"]
         shell:
             """
-            bash {SCRIPTS_DIR}/combine_cell_bcs.sh {input} {output} {params.i7_index}
+            bash {SCRIPTS_DIR}/combine_cell_bcs.sh {input} {output} {params.i7_index} {threads}
             """
 
     rule crop_spacer_to_header:
@@ -101,7 +98,6 @@ if GUIDE_MODE == "paired":
             temp(f"{OUTPUT_DIR}/barcoded_fastqs/{{well}}/CROP_barcode_head_wSpacers.fastq.gz")
         shell:
             """
-            ml python/3.6
             python3 {SCRIPTS_DIR}/extract_spacer2.py {input} {output}
             """
 
@@ -128,7 +124,6 @@ if GUIDE_MODE == "paired":
             read_counts = temp(f"{OUTPUT_DIR}/CROP_read_counts.txt")
         shell:
             """
-            ml python/3.6
             python3 {SCRIPTS_DIR}/extract_guides.py {input} {output.summary} {output.stats} {output.read_counts}
             """
 
@@ -199,8 +194,6 @@ else:  # GUIDE_MODE == "single"
         threads: config["threads"]["parse"]
         shell:
             """
-            ml biology
-            ml star
             bash {SCRIPTS_DIR}/parse_barcoding.sh {input.r1} {input.r2} {params.output_dir}/barcoded_fastqs {params.genome_dir}
             mv {params.output_dir}/barcoded_fastqs/process/barcode_head.fastq.gz {output}
             """
@@ -216,7 +209,7 @@ else:  # GUIDE_MODE == "single"
         threads: config["threads"]["pigz"]
         shell:
             """
-            bash {SCRIPTS_DIR}/combine_cell_bcs.sh {input} {output} {params.i7_index}
+            bash {SCRIPTS_DIR}/combine_cell_bcs.sh {input} {output} {params.i7_index} {threads}
             """
 
     rule crop_combine_wells_single:
@@ -241,8 +234,6 @@ else:  # GUIDE_MODE == "single"
             guides = temp(f"{OUTPUT_DIR}/guides.txt")
         shell:
             """
-            ml biology
-            ml py-biopython
             python3 {SCRIPTS_DIR}/process_guides_new.py {input.fastq} {output.guides} {input.guide_lib}
             """
 
