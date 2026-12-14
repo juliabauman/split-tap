@@ -8,7 +8,7 @@ This pipeline processes SPLiT-TAP-seq data from raw FASTQ files through to cDNA 
 - **Single guide mode**: CROP-seq-opti guide expression vector
 - **Paired guide mode**: CROP-seq-multi guide expression vector with tRNAs Pro, Ala, Gln
 
-The pipeline handles both cDNA (gene expression) and CROP (for gRNA (pair) assignment) data in parallel.
+The pipeline handles both cDNA (gene expression) and CROP (for gRNA (/pair) assignment) data in parallel.
 
 ## Directory Structure
 
@@ -23,9 +23,9 @@ The pipeline handles both cDNA (gene expression) and CROP (for gRNA (pair) assig
 │   ├── star_alignment.smk
 │   └── final_outputs.smk
 ├── Scripts/               # Analysis scripts (symlinked from previous analyses)
-├── i7_barcodes.csv        # Sample barcoding information
-├── all_spacer_pairs_rc.csv      # Guide pair library (paired mode)
-└── targetingGuides_Final.csv    # Guide library (single mode)
+├── i7_barcodes.csv        # Sample barcodes map
+├── spacer_pairs.csv       # Guide pair library seqs (paired mode)
+└── spacers.csv            # Guide library seqs (single mode)
 ```
 
 ## Setup
