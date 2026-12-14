@@ -159,7 +159,7 @@ snakemake --cores 8
 
 ## Output Files
 
-### Final Outputs (Data/)
+### Final Outputs
 - `combined_cDNA_counts.tsv` - Combined gene expression counts across all wells
 - `guide_cDNA_counts.tsv` - gRNA + gene counts in one long table
 - `plots/cell_knee_plot.pdf`, `cell_umi_summary.tsv` - Knee plot and per-cell UMI totals
