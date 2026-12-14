@@ -112,11 +112,6 @@ Activate the conda environment first:
 conda activate split-tap
 ```
 
-### Dry Run (Test)
-```bash
-snakemake -n
-```
-
 ### Local Execution
 ```bash
 snakemake --cores 8
@@ -174,22 +169,6 @@ snakemake --cores 8
 - **Single mode**:
   - `guide_counts.txt` - Single gRNA counts per cell
 
-### Intermediate Files
-All CROP intermediates are temporary. Kept cDNA intermediates:
-- `barcoded_fastqs/` - Barcoded cDNA FASTQ files per well
-- `star_outputs/` - STAR alignment results per well
-- `featureCounts/` - featureCounts outputs per well
-- `final_outputs/` - Per-well cDNA counts
-
-## Key Features
-
-1. **Flexible Input**: Supports variable numbers of wells and samples
-2. **Efficient Processing**: Parallelizes across wells
-3. **Resource Management**: Configurable threads and memory per rule
-4. **Mode Switching**: Single configuration file controls single vs paired guide workflows
-5. **Adapter Trimming**: Always applies cutadapt to cDNA reads for quality
-6. **Guide Error Correction**: Spacers are corrected to the guide library and UMIs collapsed before
-   theseus chimera filtering, and corrected sequences carry through to the final counts
 
 ## Troubleshooting
 
